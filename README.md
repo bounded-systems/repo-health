@@ -1,6 +1,6 @@
 # repo-health
 
-**Code-structure health signals for TS/JS repos — a library, a verbspec CLI, and a CI gate.** Fills the bounded-systems gap: [`drift-gate`](https://github.com/bounded-systems/drift-gate) gates a package's *public surface*; `repo-health` gates its *internal structure* — the signals that otherwise only come from external tools (skott, dependency-cruiser).
+**Code-structure health signals for TypeScript repos — a library, a verbspec CLI, and a CI gate.** Fills the bounded-systems gap: [`drift-gate`](https://github.com/bounded-systems/drift-gate) gates a package's *public surface*; `repo-health` gates its *internal structure* — the signals that otherwise only come from external tools (skott, dependency-cruiser).
 
 Built on the TypeScript compiler via `ts-morph`, so findings are **real import/export edges, not text matches** — a `@example import …` in a JSDoc comment is not an edge and cannot produce a phantom cycle (the failure mode that fools grep- and some scanner-based tools).
 
@@ -27,8 +27,7 @@ Each verb is a [verbspec](https://github.com/bounded-systems/verbspec) `VerbSpec
 - run: deno run -A jsr:@bounded-systems/repo-health/cli god-files --include src --maxLoc 400 --gate
 ```
 
-Gate on **regressions**, not absolutes: pin the current findings as a committed baseline and fail only on new cycles / newly-oversized files, ratcheting the budget down over time — the same golden pattern drift-gate uses for surface. (Baseline/golden mode is the next increment; today `--gate` fails on any finding over the budget.)
-
+Gate on **regressions**, not absolutes: pin the current findings as a committed baseline and fail only on new cycles / newly-oversized files, ratcheting the budget down over time — the same golden pattern drift-gate uses for surface.
 ## Status
 
 `cycles`, `god-files`, `hubs`, `stale-prs` working. Known limits, honestly:
