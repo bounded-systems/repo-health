@@ -3,6 +3,7 @@
 // point: a JSDoc `@example import { x } from "y"` in a comment is not an edge, so
 // it can't produce a phantom cycle (the failure mode that fooled the grep/skott
 // prototypes on metabase_refs.ts / card_meta.ts / changeset.ts).
+import { resolve } from "node:path";
 import { Project, type SourceFile, ts } from "ts-morph";
 
 export interface Cycle {
@@ -30,8 +31,11 @@ export function buildProject(globs: string[]): Project {
   return project;
 }
 
-function rel(root: string, p: string): string {
-  return p.startsWith(root) ? p.slice(root.length).replace(/^\/+/, "") : p;
+/** Name an absolute file path relative to `root`, which may itself be relative
+ * (`--root .`): ts-morph paths are absolute, so the root is made absolute too. */
+export function rel(root: string, p: string): string {
+  const base = root === "" ? "" : resolve(root);
+  return p.startsWith(base) ? p.slice(base.length).replace(/^\/+/, "") : p;
 }
 
 /** Real intra-project edges from a source file: import + `export ... from`. */
