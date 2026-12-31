@@ -10,7 +10,8 @@ export interface Cycle {
 }
 
 /** Build a ts-morph project over the given globs, using bundler resolution so
- * extensionless relative imports (`../lib/foo`) resolve to `foo.ts`. */
+ * extensionless relative imports (`../lib/foo`) resolve to `foo.ts`. Throws when
+ * the globs match no file: an empty scan has no findings, but proves nothing. */
 export function buildProject(globs: string[]): Project {
   const project = new Project({
     skipAddingFilesFromTsConfig: true,
@@ -23,7 +24,9 @@ export function buildProject(globs: string[]): Project {
   });
   // One call so negation globs (`!pattern`, used to exclude generated/vendored
   // files) apply against the positive patterns rather than being no-ops.
-  project.addSourceFilesAtPaths(globs);
+  if (project.addSourceFilesAtPaths(globs).length === 0) {
+    throw new Error(`no source file matches ${globs.join(", ")}`);
+  }
   return project;
 }
 
