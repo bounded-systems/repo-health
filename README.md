@@ -20,7 +20,7 @@ Each verb is a [verbspec](https://github.com/bounded-systems/verbspec) `VerbSpec
 ## Proactive vs CI
 
 - **Proactive** — run a verb, read the JSON/rendered report on demand.
-- **CI gate** — add `--gate`: findings become **exit 1**, so it drops straight into a workflow.
+- **CI gate** — add `--gate`: findings become **exit 1**, so it drops straight into a workflow. A scan that matches no file is an error (**exit 2**), with or without `--gate`.
 
 ```yaml
 - run: deno run -A jsr:@bounded-systems/repo-health/cli cycles --include src --gate
