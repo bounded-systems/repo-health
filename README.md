@@ -31,7 +31,12 @@ Gate on **regressions**, not absolutes: pin the current findings as a committed 
 ## Status
 
 `cycles`, `god-files`, `hubs`, `stale-prs` working. Known limits, honestly:
-- The cycle detector reports a **cycle basis** (one representative cycle per back-edge in the DFS), not every elementary path — enough to flag a tangle and gate on it, but it can under-report distinct cycles that share a node. Tarjan-SCC / Johnson enumeration is the v0.2 upgrade.
+- Cycles are elementary directed paths, with rotations counted once. The scan
+  fails before writing a partial baseline above 1,000 cycles, 100,000 output
+  vertices or 1,000,000 search edge visits within strongly connected components.
+  Narrow the scan on overflow. Cycle golden keys now encode ordered chains as
+  JSON. Review existing findings and generate a fresh baseline at a new path,
+  since old sorted keys lost direction.
 - `dead`-code (unused files/exports) and `verbs` (verbspec registry health) verbs are planned; today knip covers the former externally.
 
 ## License
