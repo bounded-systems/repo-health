@@ -38,7 +38,7 @@ export const cyclesVerb = defineVerb({
     const cycles = detectCycles([glob(i.root, i.include)], i.root);
     const g = applyGolden(
       cycles,
-      (c) => [...new Set(c.chain)].sort().join("|"),
+      (c) => JSON.stringify(c.chain),
       i,
     );
     return {

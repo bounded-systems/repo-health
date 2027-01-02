@@ -3,6 +3,7 @@
 // point: a JSDoc `@example import { x } from "y"` in a comment is not an edge, so
 // it can't produce a phantom cycle (the failure mode that fooled the grep/skott
 // prototypes on metabase_refs.ts / card_meta.ts / changeset.ts).
+import { elementaryCycles } from "./cycles.ts";
 import { resolve } from "node:path";
 import { Project, type SourceFile, ts } from "ts-morph";
 
@@ -66,37 +67,9 @@ export function detectCycles(globs: string[], root = ""): Cycle[] {
     );
   }
 
-  const WHITE = 0, GRAY = 1, BLACK = 2;
-  const color = new Map<string, number>();
-  const stack: string[] = [];
-  const cycles: Cycle[] = [];
-  const seen = new Set<string>();
-
-  const dfs = (u: string) => {
-    color.set(u, GRAY);
-    stack.push(u);
-    for (const v of adj.get(u) ?? []) {
-      const c = color.get(v) ?? WHITE;
-      if (c === GRAY) {
-        const i = stack.indexOf(v);
-        const nodes = stack.slice(i);
-        const key = [...nodes].sort().join("|");
-        if (!seen.has(key)) {
-          seen.add(key);
-          cycles.push({ chain: [...nodes, v].map((p) => rel(root, p)) });
-        }
-      } else if (c === WHITE) {
-        dfs(v);
-      }
-    }
-    stack.pop();
-    color.set(u, BLACK);
-  };
-
-  for (const f of files) {
-    if ((color.get(f.getFilePath()) ?? WHITE) === WHITE) dfs(f.getFilePath());
-  }
-  return cycles;
+  return elementaryCycles(adj).map((path) => ({
+    chain: path.map((file) => rel(root, file)),
+  }));
 }
 
 /** Reverse-dependency fan-in: how many project files import each file (hubs). */
